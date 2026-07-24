@@ -3,6 +3,7 @@
 
 import os
 import time
+from pathlib import Path
 
 import requests
 
@@ -33,6 +34,7 @@ def print_banner():
 ║    /history      — история сообщений                                         ║
 ║    /codehistory  — история кода                                            ║
 ║    /export       — экспорт сессии                                          ║
+║    /submit       — отправить код из файла целиком (/submit my_works/x.py)   ║
 ║    /boss         — установить босса                                          ║
 ║    /xp           — добавить XP вручную                                      ║
 ║    /reset        — сбросить прогресс (с бэкапом)                            ║
@@ -128,6 +130,28 @@ def show_code_history(game: RPGGame, limit: int = 5):
             print(f"  [{ts[:10]}] Сложность:{complexity} | Ф:{functions} | К:{classes} | +{xp} XP | Босс: {boss or '—'}")
 
 
+def _send_to_narrator(game: RPGGame, text: str) -> None:
+    """Отправляет один цельный текст (вопрос или код) наставнику и печатает ответ.
+    Используется и для обычного ввода, и для /submit — код всегда уходит одним куском,
+    а не построчно, как при вставке в input()."""
+    print("\n🎓 Наставник думает...")
+    start = time.time()
+
+    response, source, complexity = game.process_message(text)
+
+    elapsed = time.time() - start
+    icon = "🌐" if source == "api" else "💻" if source == "local" else "⚠️"
+    src_text = "API" if source == "api" else "Локально" if source == "local" else "Ошибка"
+
+    if RICH_AVAILABLE:
+        Console().print(Panel(Markdown(response), border_style="blue",
+                               title=f"{icon} {src_text} | Сложность: {complexity:.2f} | ⏱️ {elapsed:.1f}s"))
+    else:
+        print(f"\n{'='*60}\n[{icon} {src_text}] Сложность: {complexity:.2f} | ⏱️ {elapsed:.1f}s\n{'='*60}")
+        print(response)
+        print(f"{'='*60}")
+
+
 def main():
     print_banner()
     game = RPGGame()
@@ -188,6 +212,16 @@ def main():
             filename = game.export_session()
             print(f"💾 Сессия экспортирована в {filename}")
             continue
+        elif user_input.startswith("/submit "):
+            path_str = user_input[len("/submit "):].strip()
+            file_path = Path(path_str)
+            if not file_path.is_file():
+                print(f"❌ Файл не найден: {path_str}")
+                continue
+            code = file_path.read_text(encoding="utf-8")
+            print(f"📤 Код из {file_path} ({len(code.splitlines())} строк) уходит наставнику целиком.")
+            _send_to_narrator(game, code)
+            continue
         elif user_input.startswith("/boss "):
             name = user_input[6:].strip()
             game.set_boss(name)
@@ -216,22 +250,7 @@ def main():
             print("❌ Неизвестная команда")
             continue
 
-        print("\n🎓 Наставник думает...")
-        start = time.time()
-
-        response, source, complexity = game.process_message(user_input)
-
-        elapsed = time.time() - start
-        icon = "🌐" if source == "api" else "💻" if source == "local" else "⚠️"
-        src_text = "API" if source == "api" else "Локально" if source == "local" else "Ошибка"
-
-        if RICH_AVAILABLE:
-            Console().print(Panel(Markdown(response), border_style="blue",
-                                   title=f"{icon} {src_text} | Сложность: {complexity:.2f} | ⏱️ {elapsed:.1f}s"))
-        else:
-            print(f"\n{'='*60}\n[{icon} {src_text}] Сложность: {complexity:.2f} | ⏱️ {elapsed:.1f}s\n{'='*60}")
-            print(response)
-            print(f"{'='*60}")
+        _send_to_narrator(game, user_input)
 
 
 if __name__ == "__main__":
