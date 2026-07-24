@@ -1,0 +1,92 @@
+{
+  "bosses": {
+    "Калькулятор с историей": {
+      "location": "Python Meadow",
+      "criteria": {
+        "min_functions": 2,
+        "min_classes": 0,
+        "requires_construct": ["list"],
+        "forbidden_constructs": [],
+        "min_lines": 15
+      },
+      "reward": {"xp": 50, "skill": "python"}
+    },
+    "Угадай число": {
+      "location": "Python Meadow",
+      "criteria": {
+        "min_functions": 1,
+        "min_classes": 0,
+        "requires_construct": ["while"],
+        "forbidden_constructs": [],
+        "min_lines": 10
+      },
+      "reward": {"xp": 50, "skill": "python"}
+    },
+    "Таблица умножения": {
+      "location": "Python Meadow",
+      "criteria": {
+        "min_functions": 1,
+        "min_classes": 0,
+        "requires_construct": ["for"],
+        "forbidden_constructs": [],
+        "min_lines": 8
+      },
+      "reward": {"xp": 50, "skill": "python"}
+    },
+    "Класс Герой": {
+      "location": "OOP Castle",
+      "criteria": {
+        "min_functions": 0,
+        "min_classes": 1,
+        "requires_construct": ["class"],
+        "forbidden_constructs": [],
+        "min_lines": 10
+      },
+      "reward": {"xp": 80, "skill": "oop"}
+    },
+    "Боевая система": {
+      "location": "OOP Castle",
+      "criteria": {
+        "min_functions": 0,
+        "min_classes": 2,
+        "requires_construct": ["class", "inheritance"],
+        "forbidden_constructs": [],
+        "min_lines": 20
+      },
+      "reward": {"xp": 100, "skill": "oop"}
+    },
+    "Консольная RPG": {
+      "location": "OOP Castle",
+      "criteria": {
+        "min_functions": 3,
+        "min_classes": 2,
+        "requires_construct": ["class", "inheritance", "dict", "try_except"],
+        "forbidden_constructs": [],
+        "min_lines": 40
+      },
+      "reward": {"xp": 300, "skill": "oop"}
+    },
+    "Быстрая сортировка": {
+      "location": "Algorithms Cave",
+      "criteria": {
+        "min_functions": 1,
+        "min_classes": 0,
+        "requires_construct": ["recursion"],
+        "forbidden_constructs": ["dict", "for"],
+        "min_lines": 10
+      },
+      "reward": {"xp": 150, "skill": "algorithms"}
+    },
+    "Двоичный поиск": {
+      "location": "Algorithms Cave",
+      "criteria": {
+        "min_functions": 1,
+        "min_classes": 0,
+        "requires_construct": ["recursion"],
+        "forbidden_constructs": ["dict", "for"],
+        "min_lines": 8
+      },
+      "reward": {"xp": 150, "skill": "algorithms"}
+    }
+  }
+}

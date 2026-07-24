@@ -1,0 +1,124 @@
+{
+  "locations": {
+    "Python Meadow": {
+      "level_required": 1,
+      "topics": ["переменные", "типы данных", "условные операторы", "циклы", "функции"],
+      "bosses": ["Калькулятор с историей", "Угадай число", "Таблица умножения"],
+      "next_locations": ["OOP Castle"],
+      "xp_to_unlock": 0,
+      "description": "Стартовая зона. Основы Python.",
+      "forbidden_constructs": [],
+      "required_paradigm": null
+    },
+    "OOP Castle": {
+      "level_required": 5,
+      "topics": ["классы", "наследование", "полиморфизм", "инкапсуляция", "магические методы"],
+      "bosses": ["Класс Герой", "Боевая система", "Консольная RPG"],
+      "next_locations": ["Algorithms Cave", "Git Fortress"],
+      "xp_to_unlock": 500,
+      "description": "Мир объектно-ориентированного программирования.",
+      "forbidden_constructs": [],
+      "required_paradigm": null
+    },
+    "Algorithms Cave": {
+      "level_required": 8,
+      "topics": ["сортировка", "поиск", "рекурсия", "динамическое программирование", "Big O"],
+      "bosses": ["Быстрая сортировка", "Двоичный поиск", "Задача о рюкзаке"],
+      "next_locations": ["Data Structures Forest"],
+      "xp_to_unlock": 1000,
+      "description": "Пещера, где время течёт по-другому. Здесь не понимают циклов и словарей — только рекурсию.",
+      "forbidden_constructs": ["dict", "for"],
+      "required_paradigm": "recursion_only"
+    },
+    "Data Structures Forest": {
+      "level_required": 10,
+      "topics": ["списки", "словари", "стеки", "очереди", "деревья", "графы"],
+      "bosses": ["Реализация стека", "Дерево поиска", "Обход графа в ширину"],
+      "next_locations": ["Linux Mountains"],
+      "xp_to_unlock": 1500,
+      "description": "Структуры данных — фундамент эффективности.",
+      "forbidden_constructs": [],
+      "required_paradigm": null
+    },
+    "Git Fortress": {
+      "level_required": 12,
+      "topics": ["коммиты", "ветки", "merge", "rebase", "GitHub", "CI/CD основы"],
+      "bosses": ["История коммитов", "Разрешение конфликтов", "Pull Request"],
+      "next_locations": ["Database Kingdom"],
+      "xp_to_unlock": 2000,
+      "description": "Крепость, где хранится история мира.",
+      "forbidden_constructs": [],
+      "required_paradigm": null
+    },
+    "Linux Mountains": {
+      "level_required": 15,
+      "topics": ["терминал", "bash", "права доступа", "процессы", "системные вызовы"],
+      "bosses": ["CLI-утилита", "Автоматизация бэкапов", "Мониторинг процессов"],
+      "next_locations": ["Database Kingdom"],
+      "xp_to_unlock": 2500,
+      "description": "Осваиваем командную строку и ОС.",
+      "forbidden_constructs": [],
+      "required_paradigm": null
+    },
+    "Database Kingdom": {
+      "level_required": 18,
+      "topics": ["SQL", "ORM", "индексы", "транзакции", "миграции", "нормализация"],
+      "bosses": ["Сложный SQL-запрос", "Оптимизация БД", "Миграция данных"],
+      "next_locations": ["Async Temple"],
+      "xp_to_unlock": 3500,
+      "description": "Работа с данными и их хранение.",
+      "forbidden_constructs": [],
+      "required_paradigm": null
+    },
+    "Async Temple": {
+      "level_required": 22,
+      "topics": ["asyncio", "корутины", "event loop", "concurrent.futures", "потоки"],
+      "bosses": ["Асинхронный парсер", "WebSocket чат", "Пул потоков"],
+      "next_locations": ["Web Continent"],
+      "xp_to_unlock": 4500,
+      "description": "Параллельность и асинхронность.",
+      "forbidden_constructs": [],
+      "required_paradigm": null
+    },
+    "Web Continent": {
+      "level_required": 25,
+      "topics": ["HTTP", "REST API", "Flask/FastAPI", "WebSockets", "Docker", "Nginx"],
+      "bosses": ["REST API сервер", "Telegram-бот", "Docker-контейнер"],
+      "next_locations": ["Testing Arena"],
+      "xp_to_unlock": 5500,
+      "description": "Веб-разработка и деплой.",
+      "forbidden_constructs": [],
+      "required_paradigm": null
+    },
+    "Testing Arena": {
+      "level_required": 30,
+      "topics": ["unit tests", "pytest", "mock", "coverage", "TDD", "интеграционные тесты"],
+      "bosses": ["Тестовый фреймворк", "Мокирование БД", "CI/CD пайплайн"],
+      "next_locations": ["System Design Capital"],
+      "xp_to_unlock": 7500,
+      "description": "Качество кода и автоматизация тестирования.",
+      "forbidden_constructs": [],
+      "required_paradigm": null
+    },
+    "System Design Capital": {
+      "level_required": 35,
+      "topics": ["архитектура", "масштабирование", "кэширование", "очереди", "микросервисы"],
+      "bosses": ["Система заказов", "Кэш с инвалидацией", "Message Queue"],
+      "next_locations": ["Distributed Systems Abyss"],
+      "xp_to_unlock": 10000,
+      "description": "Проектирование больших систем.",
+      "forbidden_constructs": [],
+      "required_paradigm": null
+    },
+    "Distributed Systems Abyss": {
+      "level_required": 40,
+      "topics": ["консенсус", "распределенные транзакции", "sharding", "CAP-теорема", "Kubernetes"],
+      "bosses": ["Raft консенсус", "Распределенная БД", "Service Mesh"],
+      "next_locations": [],
+      "xp_to_unlock": 15000,
+      "description": "Финальная локация. Распределенные системы.",
+      "forbidden_constructs": [],
+      "required_paradigm": null
+    }
+  }
+}

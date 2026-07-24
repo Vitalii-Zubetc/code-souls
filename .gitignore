@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+
+.claude/settings.local.json
+
+# Сохранение прогресса игрока — не часть исходников, генерируется при запуске
+game_data/player.json
+game_data/player.json.bak
+game_data/history.db
+game_data/log.json
+
+*.egg-info/
