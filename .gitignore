@@ -10,3 +10,5 @@ game_data/history.db
 game_data/log.json
 
 *.egg-info/
+
+my_works
