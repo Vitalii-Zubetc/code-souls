@@ -22,9 +22,9 @@ from .narrator.router import detect_complexity, should_use_api
 
 
 class RPGGame:
-    def __init__(self, config: Dict = None):
+    def __init__(self, config: Dict = None, data_dir: Path = None):
         self.config = config or CONFIG
-        data_dir = Path(GAME_DATA_DIR)
+        data_dir = data_dir or Path(GAME_DATA_DIR)
 
         self.state_store = StateStore(data_dir / "player.json", data_dir / "player.json.bak")
         self.history = HistoryStore(data_dir / "history.db")
@@ -57,63 +57,73 @@ class RPGGame:
         return leveled_up, unlocked
 
     def _process_code_submission(self, code: str) -> Tuple[str, int]:
+        """XP начисляется ТОЛЬКО за реальную победу над боссом — один раз за босса.
+
+        Раньше (баг) каждая отправка кода дополнительно получала "code_xp" за сам факт
+        написания кода — это давало и двойной зачёт при победе (боссовая награда + code_xp
+        за тот же код), и позволяло фармить XP, повторно отправляя один и тот же код без
+        всякого прогресса. Теперь код без активного босса — это просто тренировка: разбор
+        структуры показывается, но XP не начисляется.
+        """
         self.session_stats["code_submissions"] += 1
         current_boss = self.state["current_boss"]
-        feedback_lines = []
+        analysis = analyze_structure(code)
+        feedback_lines = [
+            f"📊 Анализ кода (сложность {analysis['complexity']}/5) — "
+            f"функций: {analysis['functions']}, классов: {analysis['classes']}",
+        ]
         boss_defeated = False
         boss_xp = 0
 
         if current_boss:
-            criteria = self.location_manager.boss_criteria(current_boss)
-            if criteria is None:
+            if current_boss in self.state["defeated_bosses"]:
                 feedback_lines.append(
-                    f"⚠️ Для босса «{current_boss}» ещё не заданы критерии проверки в bosses.json."
+                    f"ℹ️ Босс «{current_boss}» уже повержен ранее — повторная отправка не даёт XP. "
+                    f"Выбери новую цель через /boss или попробуй New Game+."
                 )
             else:
-                result = self.boss_validator.check(code, criteria)
-                if result.syntax_error:
-                    feedback_lines.append(f"💀 Код не компилируется: {result.syntax_error}")
-                elif result.passed:
-                    boss_defeated = True
-                    reward = self.location_manager.boss_reward(current_boss)
-                    boss_xp = reward.get("xp", 0)
-                    self.state["defeated_bosses"].append(current_boss)
-                    self.state["current_boss"] = None
-                    self.session_stats["bosses_defeated"] += 1
-                    self.history.save_achievement(
-                        f"🏆 Победа над {current_boss}", f"Босс {current_boss} повержен!", boss_xp
-                    )
-                    feedback_lines.append(f"🏆 **БОСС «{current_boss}» ПОВЕРЖЕН!** +{boss_xp} XP!")
-                else:
-                    feedback_lines.append(f"💀 Босс «{current_boss}» ещё не побеждён.")
-                    if result.missing_requirements:
-                        feedback_lines.append(f"Не хватает: {', '.join(result.missing_requirements)}")
-                    if result.forbidden_found:
-                        feedback_lines.append(f"Запрещено в этой локации: {', '.join(result.forbidden_found)}")
-
-                death_streak = self.history.count_recent_failures_for_boss(current_boss)
-                if death_streak and death_streak % 5 == 0:
+                criteria = self.location_manager.boss_criteria(current_boss)
+                if criteria is None:
                     feedback_lines.append(
-                        f"💀 Смерть #{death_streak} на этом боссе. Похоже, ты спотыкаешься на одном и том же "
-                        f"месте — стоит потренировать именно недостающий навык, а не биться в лоб."
+                        f"⚠️ Для босса «{current_boss}» ещё не заданы критерии проверки в bosses.json."
                     )
+                else:
+                    result = self.boss_validator.check(code, criteria)
+                    if result.syntax_error:
+                        feedback_lines.append(f"💀 Код не компилируется: {result.syntax_error}")
+                    elif result.passed:
+                        boss_defeated = True
+                        reward = self.location_manager.boss_reward(current_boss)
+                        boss_xp = reward.get("xp", 0)
+                        self.state["defeated_bosses"].append(current_boss)
+                        self.state["current_boss"] = None
+                        self.session_stats["bosses_defeated"] += 1
+                        self.history.save_achievement(
+                            f"🏆 Победа над {current_boss}", f"Босс {current_boss} повержен!", boss_xp
+                        )
+                        feedback_lines.append(f"🏆 **БОСС «{current_boss}» ПОВЕРЖЕН!** +{boss_xp} XP!")
+                    else:
+                        feedback_lines.append(f"💀 Босс «{current_boss}» ещё не побеждён.")
+                        if result.missing_requirements:
+                            feedback_lines.append(f"Не хватает: {', '.join(result.missing_requirements)}")
+                        if result.forbidden_found:
+                            feedback_lines.append(f"Запрещено в этой локации: {', '.join(result.forbidden_found)}")
 
-        analysis = analyze_structure(code)
-        code_xp = (
-            self.config["xp_per_code_written"]
-            + analysis["complexity"] * 15
-            + analysis["functions"] * 10
-            + analysis["classes"] * 20
-        )
-        total_xp = code_xp + boss_xp
+                    death_streak = self.history.count_recent_failures_for_boss(current_boss)
+                    if death_streak and death_streak % 5 == 0:
+                        feedback_lines.append(
+                            f"💀 Смерть #{death_streak} на этом боссе. Похоже, ты спотыкаешься на одном и том же "
+                            f"месте — стоит потренировать именно недостающий навык, а не биться в лоб."
+                        )
+        else:
+            feedback_lines.append(
+                "🧭 Код принят к сведению, но XP не начисляется — он не привязан ни к одному боссу. "
+                "Установи цель через /boss <имя>, чтобы отправка кода приносила награду."
+            )
+
+        total_xp = boss_xp
         leveled_up, unlocked = self._add_xp(total_xp)
 
-        feedback_lines.insert(
-            0,
-            f"📊 Анализ кода (сложность {analysis['complexity']}/5) — "
-            f"функций: {analysis['functions']}, классов: {analysis['classes']}",
-        )
-        feedback_lines.append(f"✨ +{code_xp} XP за код")
         if leveled_up:
             feedback_lines.append(f"🎉 НОВЫЙ УРОВЕНЬ! Теперь ты {self.state['level']} уровня!")
         if unlocked:

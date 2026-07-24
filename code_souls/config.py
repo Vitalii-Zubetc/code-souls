@@ -21,7 +21,6 @@ CONFIG = {
     "context_important_limit": 10,
 
     # XP
-    "xp_per_code_written": 30,
     "xp_per_location_unlocked": 100,
     "xp_per_level_up": 50,
 
