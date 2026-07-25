@@ -91,10 +91,16 @@ def build_prompt(state: Dict, context: ContextManager, location_manager: Locatio
     learning = context.get_learning_summary()
     last_code = context.get_last_code()
 
+    # Игрок редко ставит /boss заранее — эскалатор всё равно должен работать
+    # против того босса, которого движок и так уже показывает игроку как
+    # следующего (see feedback "🎯 Следующий босс: ..."), иначе ограничение
+    # молча выключается всякий раз, когда цель не выбрана явно.
+    effective_boss = state["current_boss"] or (available_bosses[0] if available_bosses else None)
+
     help_instruction = ""
-    if state["current_boss"] and not _explicit_solution_requested(user_input):
+    if effective_boss and not _explicit_solution_requested(user_input):
         help_instruction = HELP_LEVEL_INSTRUCTIONS[context.get_help_level()]
-    elif state["current_boss"]:
+    elif effective_boss:
         help_instruction = "Игрок явно попросил решение — дай полный код с объяснением."
 
     if for_api:

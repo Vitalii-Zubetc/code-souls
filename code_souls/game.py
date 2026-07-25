@@ -97,6 +97,7 @@ class RPGGame:
                         boss_xp = reward.get("xp", 0)
                         self.state["defeated_bosses"].append(current_boss)
                         self.state["current_boss"] = None
+                        self.context.reset_help_level()
                         self.session_stats["bosses_defeated"] += 1
                         self.history.save_achievement(
                             f"🏆 Победа над {current_boss}", f"Босс {current_boss} повержен!", boss_xp
