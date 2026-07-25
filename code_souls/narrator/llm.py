@@ -19,6 +19,9 @@ def call_ollama(config: Dict, prompt_data: Dict) -> Tuple[str, bool]:
             "temperature": 0.7,
             "num_predict": 2048,
             "num_ctx": 8192,
+            # /api/generate — это raw-completion, не chat: без стоп-строк модель не
+            # видит границы своей реплики и дописывает выдуманные ходы игрока.
+            "stop": ["\n👤", "\nИгрок:", "\n🎓", "\nНаставник:"],
         }
     }
     try:

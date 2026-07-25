@@ -15,6 +15,7 @@ class ContextManager:
         self.recent_messages = deque(maxlen=15)
         self.learning_summary = ""
         self.last_code = ""
+        self.turns_since_code = 0
 
     def add_message(self, role: str, content: str, importance: int = 1):
         msg = {
@@ -27,10 +28,15 @@ class ContextManager:
         if self.is_code(content):
             msg["importance"] = 5
             self.last_code = content[:1000]
+            if role == "user":
+                self.turns_since_code = 0
         elif self._is_boss_fight(content):
             msg["importance"] = 4
         elif self._is_learning_moment(content):
             msg["importance"] = 3
+
+        if role == "user" and msg["importance"] != 5:
+            self.turns_since_code += 1
 
         if msg["importance"] >= 4:
             self.important_messages.append(msg)
@@ -87,3 +93,16 @@ class ContextManager:
 
     def get_last_code(self) -> str:
         return self.last_code
+
+    def reset_help_level(self) -> None:
+        """Сбрасывается при смене цели (/boss) — эскалатор начинается заново для новой задачи."""
+        self.turns_since_code = 0
+
+    def get_help_level(self) -> int:
+        """1..4: сколько ходов игрок не присылал код по текущей цели — намёк → ещё намёк →
+        подсказка → разбор идеи. До полного решения этот счётчик не доходит: оно даётся
+        только по явной просьбе игрока, а не по количеству попыток.
+
+        add_message() для текущего хода уже вызван (и уже инкрементировал счётчик) к
+        моменту, когда build_prompt() читает этот уровень, поэтому здесь без +1."""
+        return max(1, min(self.turns_since_code, 4))

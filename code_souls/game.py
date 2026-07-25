@@ -194,6 +194,7 @@ class RPGGame:
 
     def set_boss(self, name: str) -> None:
         self.state["current_boss"] = name
+        self.context.reset_help_level()
         self._save()
 
     def add_manual_xp(self, amount: int) -> Tuple[bool, list]:
